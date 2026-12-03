@@ -10,6 +10,7 @@ import java.io.PrintWriter;
 import java.io.StringWriter;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
+import java.util.regex.Pattern;
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.PreparedStatement;
@@ -345,6 +346,14 @@ public class UserController {
 		if (password.compareTo(cpassword) != 0) {
 			logger.info("Password and Confirm Password do not match");
 			model.addAttribute("error", "The Password and Confirm Password values do not match. Please try again.");
+			return "register";
+		}
+
+		// Enforce password strength policy
+		String passwordPolicyError = validatePasswordPolicy(password);
+		if (passwordPolicyError != null) {
+			logger.info("Password does not meet policy requirements");
+			model.addAttribute("error", passwordPolicyError);
 			return "register";
 		}
 
@@ -899,6 +908,37 @@ public class UserController {
 		} catch (MessagingException mex) {
 			mex.printStackTrace();
 		}
+	}
+
+	private static final int MIN_PASSWORD_LENGTH = 8;
+	private static final Pattern UPPERCASE_PATTERN = Pattern.compile("[A-Z]");
+	private static final Pattern LOWERCASE_PATTERN = Pattern.compile("[a-z]");
+	private static final Pattern DIGIT_PATTERN = Pattern.compile("[0-9]");
+	private static final Pattern SPECIAL_CHAR_PATTERN = Pattern.compile("[^a-zA-Z0-9]");
+
+	/**
+	 * Validates that the password meets the minimum strength requirements.
+	 *
+	 * @param password The password to validate
+	 * @return null if the password is valid, or an error message describing the policy violation
+	 */
+	private static String validatePasswordPolicy(String password) {
+		if (password == null || password.length() < MIN_PASSWORD_LENGTH) {
+			return "Password must be at least " + MIN_PASSWORD_LENGTH + " characters long.";
+		}
+		if (!UPPERCASE_PATTERN.matcher(password).find()) {
+			return "Password must contain at least one uppercase letter.";
+		}
+		if (!LOWERCASE_PATTERN.matcher(password).find()) {
+			return "Password must contain at least one lowercase letter.";
+		}
+		if (!DIGIT_PATTERN.matcher(password).find()) {
+			return "Password must contain at least one digit.";
+		}
+		if (!SPECIAL_CHAR_PATTERN.matcher(password).find()) {
+			return "Password must contain at least one special character.";
+		}
+		return null;
 	}
 
 	private static String md5(String val) {
