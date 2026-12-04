@@ -2,6 +2,7 @@
 	pageEncoding="US-ASCII"%>
 <%@ page import="com.veracode.verademo.model.*"%>
 <%@ page import="java.util.*"%>
+<%@ page import="org.owasp.encoder.Encode"%>
 
 <!DOCTYPE html>
 <html lang="en">
@@ -138,7 +139,7 @@
 							%>
 							<li>
 								<div class="commentText">
-									<p class=""><%= post.getContent() %></p>
+									<p class=""><%= Encode.forHtml(post.getContent()) %></p>
 									<span class="date sub-text">by you on <%= post.getPostDateString() %></span><br/>
 									<span class="date sub-text">
 										<a href="blab?blabid=<%= post.getId() %>"><%= post.getCommentCount() %> Comments</a>
